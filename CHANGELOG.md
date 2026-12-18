@@ -6,6 +6,16 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 — the REST and database contracts may still change incompatibly before
 `v1.0.0`.
 
+## [1.17.1](https://github.com/numspot/longue-vue/compare/v1.17.0...v1.17.1) (2026-12-18)
+
+
+### Bug Fixes
+
+* **deps:** bump react-router ([22adc94](https://github.com/numspot/longue-vue/commit/22adc94126041661d992dad76a9b61303e38b69e))
+* **deps:** bump react-router from 8.3.0 to 8.5.1 in /ui in the npm_and_yarn group across 1 directory ([11e8b77](https://github.com/numspot/longue-vue/commit/11e8b77ac356a1b2a17bf514f96bdb61e8c18623))
+* **deps:** bump x/net to 0.64.0 and Go toolchain to 1.26.12 ([551fbf8](https://github.com/numspot/longue-vue/commit/551fbf80995031e0f1e56cd2ccd0cb865060f661))
+* **deps:** bump x/net to 0.64.0 and Go toolchain to 1.26.12 ([744b84d](https://github.com/numspot/longue-vue/commit/744b84d9a4fb7f1adcc405bc3c49750dfe177aa8))
+
 ## [1.17.0](https://github.com/numspot/longue-vue/compare/v1.16.0...v1.17.0) (2026-11-24)
 
 
