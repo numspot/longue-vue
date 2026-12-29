@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.29.0](https://github.com/numspot/longue-vue/compare/chart-longue-vue-v0.28.0...chart-longue-vue-v0.29.0) (2026-12-29)
+
+
+### Features
+
+* **auth:** keep existing accounts across an OIDC issuer change ([22eba45](https://github.com/numspot/longue-vue/commit/22eba45ae1117448445741b0d098af8655bee6df))
+* **auth:** keep existing accounts across an OIDC issuer change ([863edcb](https://github.com/numspot/longue-vue/commit/863edcb6795955cb4e679ba7211727e9fa3c2a54)), closes [#30](https://github.com/numspot/longue-vue/issues/30)
+
 ## [0.28.0](https://github.com/numspot/longue-vue/compare/chart-longue-vue-v0.27.0...chart-longue-vue-v0.28.0) (2026-10-01)
 
 
