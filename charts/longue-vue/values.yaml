@@ -138,6 +138,10 @@ oidc:
   scopes: "openid,email,profile"
   # -- Login button label.
   label: "OIDC"
+  # -- Comma-separated previous issuer URLs whose `sub` values the current
+  # issuer preserved. Identities stored under them are moved to `issuer` at
+  # startup. Exact string match. Leave empty unless migrating.
+  legacyIssuers: ""
 
 # -- Bundled PostgreSQL (official postgres:17-alpine image).
 # Set enabled=false and provide externalDatabase.url to use your own PG

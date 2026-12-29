@@ -50,7 +50,7 @@ Guidance for Claude Code working in this repo. For deep design rationale, read `
 - **Reconcile semantics**: only run after a successful list; transient API errors must never wipe the store. Workload reconcile keys on `(kind, name)`.
 - **VMs vs nodes**: `virtual_machines` is a separate top-level table from `nodes`; dedup on POST checks `provider_id` substring against `nodes`.
 
-## Auth (ADR-0007, ADR-0015 §5, ADR-0017)
+## Auth (ADR-0007, ADR-0015 §5, ADR-0017, ADR-0046)
 
 - Dual-path middleware: session cookie (humans, login or OIDC) **or** `Authorization: Bearer longue_vue_pat_…`. Both feed `Caller{id, kind, role, scopes}`.
 - Roles: `admin` / `editor` / `auditor` / `viewer` plus the machine-only `vm-collector` token preset bound to a `cloud_account` UUID at issuance.
@@ -58,7 +58,7 @@ Guidance for Claude Code working in this repo. For deep design rationale, read `
 - First-run bootstrap creates one admin from `LONGUE_VUE_BOOTSTRAP_ADMIN_PASSWORD` or a random one printed once; `must_change_password=true` blocks all but `/v1/auth/me`, `/v1/auth/change-password`, `/v1/auth/logout`, and `/openapi.yaml` (so the docs page can load).
 - Last-admin guard: `UpdateUserGuarded` / `DeleteUserGuarded` use `SELECT … FOR UPDATE` over active admins; returns `ErrLastAdmin` → 409.
 - Account auto-locks after 6 consecutive failed password verifications (`failed_login_count`, `locked_at`). No last-admin guard — the only admin can be locked. Admin unlocks via `PATCH /v1/admin/users/{id}` with `unlock=true`. If every admin is locked out: set `LONGUE_VUE_ADMIN_RESCUE_PASSWORD` and restart — the boot hook resets the most-recently-active admin's password, clears the lock, and forces `must_change_password=true`.
-- OIDC optional via `LONGUE_VUE_OIDC_ISSUER`; PKCE+nonce+state, one-shot rows in `oidc_auth_states`. Shadow users default to `viewer`; group claims are not trusted.
+- OIDC optional via `LONGUE_VUE_OIDC_ISSUER`; PKCE+nonce+state, one-shot rows in `oidc_auth_states`. Shadow users default to `viewer`; group claims are not trusted. `LONGUE_VUE_OIDC_LEGACY_ISSUERS` re-keys identities from previous issuers at startup (match on `sub` only, audit action `auth.oidc_identity_rekeyed`).
 - Removed env vars `LONGUE_VUE_API_TOKEN(S)` are a hard startup error — migrate to admin-issued PATs.
 
 ## Audit log

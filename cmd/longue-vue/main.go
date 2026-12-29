@@ -315,7 +315,7 @@ func run() error { //nolint:gocyclo // daemon bootstrap; flat structure is clear
 		pg.SetEncrypter(encrypter)
 	}
 
-	oidcProvider, err := maybeInitOIDC(rootCtx, &cfg.oidcCfg)
+	oidcProvider, err := initOIDC(rootCtx, pg, &cfg.oidcCfg)
 	if err != nil {
 		return err
 	}
@@ -1378,6 +1378,7 @@ func loadOIDCConfig() auth.OIDCConfig {
 			}
 		}
 	}
+	cfg.LegacyIssuers = parseLegacyIssuers(os.Getenv("LONGUE_VUE_OIDC_LEGACY_ISSUERS"), cfg.Issuer)
 	return cfg
 }
 

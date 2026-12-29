@@ -174,6 +174,74 @@ OIDC users are called "shadow users" in longue-vue. Key properties:
 - They carry an unusable password hash, so they cannot log in via the local username/password form.
 - They are identified by the `(issuer, sub)` pair, not by email or username.
 
+### Changing the OIDC issuer
+
+Shadow users are keyed on `(issuer, sub)`. When `LONGUE_VUE_OIDC_ISSUER` changes -- new hostname, new realm, a port dropped from the URL -- every stored identity still carries the previous issuer, so each user looks new at their next login: a second account is created with the `viewer` role and a suffixed username such as `jane.doe-BiFv`, next to the original one.
+
+To keep the existing accounts, declare the previous issuer in `LONGUE_VUE_OIDC_LEGACY_ISSUERS`.
+
+**Precondition.** The new issuer must serve the same `sub` for the same person, which is the case when the same directory is exposed under a new URL. If the new issuer is a different directory, do not declare the previous one: accounts would be attached to the wrong people.
+
+**Procedure.**
+
+1. In the same deployment, set the new `LONGUE_VUE_OIDC_ISSUER` and declare the previous value:
+   ```bash
+   LONGUE_VUE_OIDC_ISSUER="https://auth.example.com/realms/internal"
+   LONGUE_VUE_OIDC_LEGACY_ISSUERS="https://old-idp.example.com/realms/master"
+   ```
+2. Restart longue-vue. Once the new issuer has been resolved, every identity stored under the previous issuer is moved to the new one, in one transaction.
+3. Check the result: the log has one `oidc: legacy identities re-keyed` line with the number of identities, and the audit log has one `auth.oidc_identity_rekeyed` event (`source=system`) per identity.
+
+Users then sign in as before and keep their account, role, sessions and API tokens. Disabled accounts stay disabled. The setting can be left in place or removed afterwards: with nothing left to move, it does nothing.
+
+**Finding the previous issuer.** It is the former value of `LONGUE_VUE_OIDC_ISSUER`, character for character (port, trailing slash and realm included). If it is not known, look it up before changing anything:
+
+- the `oidc configured` line logged at every start carries it in its `issuer` attribute;
+- `SELECT issuer, count(*) FROM user_identities GROUP BY issuer;` lists the values actually stored.
+
+If the issuer was already changed without a declaration, the startup log names the value to declare and the number of identities concerned:
+
+```json
+{"level":"WARN","msg":"oidc: identities are stored under an issuer that is neither configured nor declared as legacy","issuer":"https://old-idp.example.com/realms/master","count":42,"hint":"if the configured issuer preserved subject identifiers, add this value to LONGUE_VUE_OIDC_LEGACY_ISSUERS and restart"}
+```
+
+Declare it and restart as soon as possible: until then, every user who signs in gets a duplicate account.
+
+**Cleaning up duplicate accounts.** A person who signed in while their identity was stored under the other issuer has two accounts. The identity under the previous issuer is then not moved, because its subject already exists under the new issuer, and the startup log reports how many are in that state:
+
+```json
+{"level":"WARN","msg":"oidc: identities left under a declared legacy issuer because their subject already exists under the configured issuer","issuer":"https://old-idp.example.com/realms/master","count":3,"hint":"duplicate accounts need manual cleanup, see docs/authentication.md, section Changing the OIDC issuer"}
+```
+
+Which of the two accounts is the duplicate depends on the history, so never delete by issuer:
+
+- the previous issuer was declared late: the original account is under the previous issuer, the duplicate under the new one;
+- someone signed in through the previous issuer after the identities were moved (a rollback without a declaration, or a replica left on the previous configuration): the original account is under the new issuer, the duplicate under the previous one.
+
+1. Stop longue-vue. Deleting an account ends its sessions, and a user who signs in again before the restart would recreate a duplicate.
+2. List the pairs. The original account is normally the older one, with the real role:
+   ```sql
+   SELECT o.subject,
+          po.id AS previous_issuer_user, po.username, po.role, po.created_at,
+          pn.id AS new_issuer_user,      pn.username, pn.role, pn.created_at
+     FROM user_identities o
+     JOIN user_identities n ON n.subject = o.subject AND n.issuer = '<new issuer>'
+     JOIN users po ON po.id = o.user_id
+     JOIN users pn ON pn.id = n.user_id
+    WHERE o.issuer = '<previous issuer>'
+    ORDER BY o.subject;
+   ```
+3. Delete the duplicates by id, after reading the list:
+   ```sql
+   DELETE FROM users WHERE id IN ('<duplicate id>', '<duplicate id>');
+   ```
+   The whole statement fails if one of these accounts created API tokens (`api_tokens.created_by_user_id` is `ON DELETE RESTRICT`): decide what to do with those tokens first. This SQL bypasses the last-admin guard and the audit log, so check the ids twice.
+4. Start longue-vue. Original identities still stored under the previous issuer are moved at startup; when the duplicate was the account under the previous issuer, nothing is left to move.
+
+**Rollback.** Swap the two values (previous issuer as `LONGUE_VUE_OIDC_ISSUER`, new one as legacy) and restart.
+
+**Several replicas.** Move all replicas to the new configuration together. A replica still running with the previous issuer creates duplicate accounts for the users it serves.
+
 ### Important notes
 
 - OIDC is additive. The local `admin` bootstrap still works, providing a break-glass login.

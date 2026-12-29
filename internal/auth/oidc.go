@@ -39,6 +39,10 @@ type OIDCConfig struct {
 	RedirectURL  string   // e.g. https://longue-vue.example.com/v1/auth/oidc/callback
 	Scopes       []string // default: ["openid", "email", "profile"]
 	Label        string   // button label on the login page; default "OIDC"
+	// LegacyIssuers lists previous issuers whose subjects the current
+	// issuer preserved (ADR-0046). Read at startup only, to re-key stored
+	// identities; token verification never looks at it.
+	LegacyIssuers []string
 }
 
 // OIDCProvider bundles a discovered *oidc.Provider + *oauth2.Config +
