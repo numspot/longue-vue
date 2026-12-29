@@ -191,3 +191,4 @@ Fixed-role shape is deliberate v1; granular RBAC (per-namespace, per-kind, custo
 - **REF-006**: argon2id reference — https://github.com/P-H-C/phc-winner-argon2
 - **REF-007**: `coreos/go-oidc` — https://github.com/coreos/go-oidc
 - **REF-008**: ANSSI SecNumCloud requirements around authentication and session management — https://cyber.gouv.fr/enjeux-technologiques/cloud/
+- **REF-009**: ADR-0046 — OIDC legacy issuers: re-key identities at startup — `docs/adr/adr-0046-oidc-legacy-issuers.md` (keeps existing accounts across an issuer change.)

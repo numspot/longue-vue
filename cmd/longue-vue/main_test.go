@@ -293,6 +293,9 @@ func TestLoadOIDCConfig_Empty(t *testing.T) {
 	if cfg.Issuer != "" {
 		t.Errorf("want empty issuer, got %q", cfg.Issuer)
 	}
+	if len(cfg.LegacyIssuers) != 0 {
+		t.Errorf("want no legacy issuers, got %v", cfg.LegacyIssuers)
+	}
 }
 
 func TestLoadOIDCConfig_Full(t *testing.T) {
@@ -321,6 +324,16 @@ func TestLoadOIDCConfig_Full(t *testing.T) {
 	}
 	if cfg.Label != "Corp SSO" {
 		t.Errorf("label: got %q", cfg.Label)
+	}
+}
+
+func TestLoadOIDCConfig_LegacyIssuers(t *testing.T) {
+	t.Setenv("LONGUE_VUE_OIDC_ISSUER", "https://idp.example.com")
+	t.Setenv("LONGUE_VUE_OIDC_LEGACY_ISSUERS", "https://old.example.com, https://idp.example.com")
+
+	cfg := loadOIDCConfig()
+	if len(cfg.LegacyIssuers) != 1 || cfg.LegacyIssuers[0] != "https://old.example.com" {
+		t.Errorf("legacyIssuers: got %v", cfg.LegacyIssuers)
 	}
 }
 

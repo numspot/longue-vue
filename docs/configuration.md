@@ -58,6 +58,7 @@ OIDC is disabled by default. Set `LONGUE_VUE_OIDC_ISSUER` to enable it.
 | `LONGUE_VUE_OIDC_REDIRECT_URL` | when OIDC enabled | -- | Full callback URL registered at the IdP. Must be `https://<longue-vue-host>/v1/auth/oidc/callback`. |
 | `LONGUE_VUE_OIDC_SCOPES` | no | `openid,email,profile` | Comma-separated list of scopes to request from the IdP. |
 | `LONGUE_VUE_OIDC_LABEL` | no | `OIDC` | Text shown on the "Sign in with ..." button in the UI. |
+| `LONGUE_VUE_OIDC_LEGACY_ISSUERS` | no | (empty) | Comma-separated list of previous issuer URLs. Declaring one states that the current issuer serves the same `sub` for the same person. At startup, identities stored under a declared issuer are moved to `LONGUE_VUE_OIDC_ISSUER`, so users keep their account after an issuer change. Issuer strings are matched exactly. See [Changing the OIDC issuer](authentication.md#changing-the-oidc-issuer). |
 
 ### Pull collector
 
