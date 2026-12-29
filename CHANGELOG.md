@@ -6,6 +6,14 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 — the REST and database contracts may still change incompatibly before
 `v1.0.0`.
 
+## [1.18.0](https://github.com/numspot/longue-vue/compare/v1.17.1...v1.18.0) (2026-12-29)
+
+
+### Features
+
+* **auth:** keep existing accounts across an OIDC issuer change ([22eba45](https://github.com/numspot/longue-vue/commit/22eba45ae1117448445741b0d098af8655bee6df))
+* **auth:** keep existing accounts across an OIDC issuer change ([863edcb](https://github.com/numspot/longue-vue/commit/863edcb6795955cb4e679ba7211727e9fa3c2a54)), closes [#30](https://github.com/numspot/longue-vue/issues/30)
+
 ## [1.17.1](https://github.com/numspot/longue-vue/compare/v1.17.0...v1.17.1) (2026-12-18)
 
 

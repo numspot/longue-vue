@@ -1,6 +1,6 @@
 {
-  ".": "1.17.1",
-  "charts/longue-vue": "0.28.0",
+  ".": "1.18.0",
+  "charts/longue-vue": "0.29.0",
   "charts/longue-vue-collector": "2.3.0",
   "charts/longue-vue-ingest-gw": "0.7.2",
   "charts/longue-vue-vm-collector": "0.7.0"
